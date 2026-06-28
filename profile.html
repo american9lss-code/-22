@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الملف الشخصي | راحل</title>
+    
+    <!-- مكتبة Tailwind للتصميم الموحد -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        html { scroll-behavior: smooth; } /* للنزول السلس */
+        body { font-family: 'Cairo', sans-serif; }
+        .hero-gradient-overlay { background: linear-gradient(to bottom, rgba(15, 23, 42, 0.8), rgba(15, 23, 42, 0.4)); }
+        .card-hover:hover { transform: translateY(-5px); transition: all 0.3s ease; }
+        .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    </style>
+</head>
+
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col justify-between">
+
+    <!-- نظام الإشعارات البسيط والتفاعلي بديل الـ alert لتأكيد الحفظ -->
+    <div id="toast-container" class="fixed bottom-5 left-5 z-[9999] flex flex-col gap-2 max-w-sm w-full px-4"></div>
+
+    <!-- ========================================== -->
+    <!-- شريط التنقل العلوي (متطابق تماماً مع index.html) -->
+    <!-- ========================================== -->
+    <nav class="w-full bg-white shadow-sm sticky top-0 z-50 border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between items-center h-20">
+                
+                <!-- القسم الأيمن -->
+                <div class="flex items-center space-x-reverse space-x-8 lg:gap-10">
+                    <!-- اللوجو -->
+                    <a href="index.html" class="flex-shrink-0 flex items-center gap-3 cursor-pointer">
+                        <div class="bg-blue-600 p-1.5 rounded-lg">
+                            <img src="logo.png" alt="Logo" class="w-8 h-8 object-contain" onerror="this.src='https://placehold.co/40x40/2563eb/ffffff?text=R'">
+                        </div>
+                        <span class="text-2xl font-black text-blue-600">راحل</span>
+                    </a>
+    <!-- الروابط (للكمبيوتر فقط) -->
+                <div class="hidden md:flex items-center space-x-reverse space-x-6">
+                    <a href="index.html" class="text-gray-700 hover:text-blue-600 font-bold px-3 py-2 transition border-b-2 border-transparent hover:border-blue-600">
+                    الرئيسية
+                    </a>
+
+                    <a href="index.html#booking-section" onclick="updateSearchFields('train')" 
+                    class="text-gray-600 hover:text-blue-600 font-bold px-3 py-2 transition">
+                    القطارات
+                    </a>
+
+                    <a href="index.html#booking-section" onclick="updateSearchFields('bus')" 
+                    class="text-gray-600 hover:text-blue-600 font-bold px-3 py-2 transition">
+                    أتوبيسات
+                    </a>
+
+                    <a href="index.html#booking-section" onclick="updateSearchFields('car')" 
+                    class="text-gray-600 hover:text-blue-600 font-bold px-3 py-2 transition">
+                    سيارات ملاكي
+                    </a>
+
+                    <a href="driver-login.html" 
+                    class="text-gray-600 hover:text-blue-600 font-bold px-3 py-2 transition">
+                    انضم كسائق
+                    </a>
+                </div>
+                </div>
+
+                <!-- التحكم بالمستخدِم (Desktop) -->
+                <!-- تم تحويل حاوية المستخدم إلى رابط يؤدي لصفحة البروفايل عند الضغط عليه -->
+                <div id="user-nav-desktop" class="hidden md:flex items-center space-x-reverse space-x-4">
+                    <a href="profile.html" class="flex items-center gap-3 bg-slate-50 hover:bg-slate-100 px-4 py-2 rounded-full border border-slate-200 transition-all duration-200 hover:shadow-sm" title="عرض الملف الشخصي">
+                        <img id="desktop-user-img" src="" alt="User" class="w-8 h-8 rounded-full border border-slate-200 shadow-sm object-cover">
+                        <span id="desktop-user-name" class="font-bold text-gray-700 text-sm">جاري التحميل...</span>
+                    </a>
+                    <button onclick="logout()" class="text-red-500 hover:bg-red-50 p-2 rounded-full transition-colors" title="تسجيل الخروج">
+                        <i class="fas fa-sign-out-alt text-lg"></i>
+                    </button>
+                </div>
+
+                <!-- زر القائمة للموبايل -->
+                <div class="md:hidden flex items-center">
+                    <button onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" class="text-gray-600 hover:text-blue-600 focus:outline-none p-2 border border-slate-200 rounded-xl transition-colors bg-slate-50">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- القائمة المنسدلة للهواتف -->
+            <div id="mobile-menu" class="hidden md:hidden absolute top-20 left-0 right-0 bg-white border-t border-slate-200 shadow-xl z-50">
+                <div class="flex flex-col px-4 py-4 space-y-3">
+                    <!-- تم تحويل حاوية الهاتف إلى رابط تفاعلي يذهب للملف الشخصي -->
+                    <a href="profile.html" class="flex flex-col items-center gap-2 bg-blue-50/50 hover:bg-blue-100/40 p-4 rounded-xl transition-all duration-200" title="عرض الملف الشخصي">
+                        <img id="mobile-user-img" src="" alt="User" class="w-12 h-12 rounded-full border-2 border-white shadow-sm object-cover">
+                        <span id="mobile-user-name" class="font-bold text-blue-800"></span>
+                    </a>
+                    <a href="index.html" class="text-gray-700 hover:text-blue-600 font-bold px-3 py-2 rounded-lg hover:bg-blue-50 transition">الرئيسية</a>
+                    <a href="driver-login.html" class="text-gray-600 hover:text-blue-600 font-bold px-3 py-2 rounded-lg hover:bg-blue-50 transition">انضم كسائق</a>
+                    <button onclick="logout()" class="w-full text-center text-red-500 font-bold bg-red-50 py-2.5 rounded-xl transition">تسجيل الخروج</button>
+                </div>
+            </div>
+
+        </div>
+    </nav>
+
+    <!-- ========================================== -->
+    <!-- تخطيط الصفحة الرئيسي: القائمة الجانبية والمحتوى -->
+    <!-- ========================================== -->
+    <main class="max-w-7xl w-full mx-auto px-4 py-8 flex-grow">
+        
+        <!-- مسار التنقل البسيط (Breadcrumb) -->
+        <div class="flex items-center gap-2 text-xs text-gray-500 mb-4 font-bold">
+            
+           
+        </div>
+
+        <h1 class="text-3xl font-black text-slate-800 mb-8 border-b border-slate-200 pb-3">الملف الشخصي</h1>
+
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
+            
+        
+            </div>
+
+            <!-- مساحة البيانات وتعديل الحساب -->
+            <div class="lg:col-span-3 space-y-6 w-full">
+
+                <!-- البطاقة 1: الصورة الشخصية وتحديثها -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-4 mb-6">
+                        <!-- عرض الصورة الحالية للمستخدم -->
+                        <div class="relative shrink-0">
+                            <img id="profile-avatar" src="" class="w-24 h-24 rounded-xl border border-slate-200 shadow-sm object-cover bg-slate-100" alt="صورة الحساب">
+                        </div>
+                        <div class="pt-2">
+                            <h2 id="profile-heading-name" class="text-xl font-bold text-slate-800">جاري التحميل...</h2>
+                            <p class="text-xs text-slate-400 mt-1" id="account-creation-date">تاريخ إنشاء الحساب: 2025-09-25 14:07:57</p>
+                        </div>
+                    </div>
+
+                    <!-- شريط اختيار الملف وحفظ الصورة -->
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border border-slate-200 rounded-xl p-2 bg-slate-50">
+                        <div class="flex items-center gap-3 flex-grow px-2">
+                            <label class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer transition whitespace-nowrap">
+                                <i class="fas fa-folder-open ml-1"></i> اختر صورة...
+                                <input type="file" id="avatar-file-input" accept="image/*" class="hidden" onchange="previewSelectedFile(event)">
+                            </label>
+                            <span id="file-name-text" class="text-xs text-slate-400 font-bold truncate">لم يتم اختيار أي ملف بعد.</span>
+                        </div>
+                        <button onclick="saveAvatarChange()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-2 rounded-lg text-xs transition shadow-sm self-end sm:self-auto">
+                            حفظ الصورة
+                        </button>
+                    </div>
+                </div>
+
+                <!-- البطاقة 2: البيانات العامة -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <h3 class="text-base font-bold text-slate-800 mb-6 pb-2 border-b border-slate-100">البيانات العامة</h3>
+                    
+                    <div class="space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- الاسم الكامل -->
+                            <div class="md:col-span-2">
+                                <label class="block text-slate-500 text-xs font-bold mb-2">الاسم بالكامل</label>
+                                <input type="text" id="form-name" onblur="saveGeneralInfo()" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 outline-none focus:border-blue-500 focus:bg-white font-bold text-slate-700 text-sm transition">
+                            </div>
+                            <!-- البريد الإلكتروني -->
+                            <div class="md:col-span-2">
+                                <label class="block text-slate-500 text-xs font-bold mb-2">البريد الإلكتروني</label>
+                                <input type="email" id="form-email" onblur="saveGeneralInfo()" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 outline-none focus:border-blue-500 focus:bg-white font-bold text-slate-700 text-sm transition text-left" dir="ltr">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- البطاقة 3: تغيير كلمة المرور -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <h3 class="text-base font-bold text-slate-800 mb-6 pb-2 border-b border-slate-100">تغيير كلمة المرور</h3>
+                    
+                    <form id="password-form" onsubmit="savePasswordChange(event)" class="space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- كلمة المرور القديمة -->
+                            <div class="md:col-span-2">
+                                <label class="block text-slate-500 text-xs font-bold mb-2">كلمة المرور القديمة</label>
+                                <input type="password" id="old-password" required placeholder="••••••••••••" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 outline-none focus:border-blue-500 focus:bg-white font-bold text-slate-700 text-sm transition">
+                            </div>
+                            <!-- كلمة المرور الجديدة -->
+                            <div>
+                                <label class="block text-slate-500 text-xs font-bold mb-2">كلمة المرور الجديدة</label>
+                                <input type="password" id="new-password" required placeholder="••••••••••••" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 outline-none focus:border-blue-500 focus:bg-white font-bold text-slate-700 text-sm transition">
+                            </div>
+                            <!-- تأكيد كلمة المرور -->
+                            <div>
+                                <label class="block text-slate-500 text-xs font-bold mb-2">تأكيد كلمة المرور الجديدة</label>
+                                <input type="password" id="confirm-password" required placeholder="••••••••••••" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 outline-none focus:border-blue-500 focus:bg-white font-bold text-slate-700 text-sm transition">
+                            </div>
+                        </div>
+
+                        <!-- زر حفظ كلمة المرور -->
+                        <div class="flex justify-end pt-4 border-t border-slate-100">
+                            <button type="submit" class="bg-blue-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-blue-700 transition shadow-sm text-sm">
+                                حفظ كلمة المرور
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- التذييل المبسط -->
+    <!-- ========================================== -->
+    <footer class="bg-gradient-to-b from-[#0f172a] to-[#020617] text-white pt-12 pb-6 px-6 mt-16">
+        <div class="max-w-6xl mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+                <div>
+                    <div class="flex items-center gap-3 mb-4 cursor-pointer">
+                        <div class="bg-blue-600 p-2 rounded-xl shadow-lg flex items-center justify-center">
+                            <i class="fas fa-route text-white"></i>
+                        </div>
+                        <span class="text-2xl font-black tracking-wide">راحل</span>
+                    </div>
+                    <p class="text-gray-400 text-sm leading-relaxed">المنصة الأولى في مصر التي تجمع كافة وسائل النقل في مكان واحد لتسهيل تجربة سفرك بضمان وأمان سافر مع راحل.</p>
+                </div>
+                <div>
+                    <h4 class="text-blue-400 font-bold mb-4">روابط سريعة</h4>
+                    <ul class="space-y-2 text-gray-400 text-sm">
+                        <li><a href="index.html" class="hover:text-white transition">الرئيسية</a></li>
+                        <li><a href="driver-login.html" class="hover:text-white transition">انضم كسائق</a></li>
+                        <li><a href="#" class="hover:text-white transition">سياسة الخصوصية</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-blue-400 font-bold mb-4">تواصل معنا</h4>
+                    <p class="text-gray-400 text-sm mb-2" dir="ltr">📧 support@rahel.com</p>
+                    <p class="text-gray-400 text-sm" dir="ltr">📞 01064503810</p>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 pt-6 text-center text-gray-500 text-xs">© 2026 جميع الحقوق محفوظة لمنصة راحل</div>
+        </div>
+    </footer>
+
+    <!-- ========================================== -->
+    <!-- الجافاسكريبت لربط البيانات والتحكم والنافبار التفاعلي -->
+    <!-- ========================================== -->
+    <script>
+        // الأفاتار الافتراضي الافتراضي للمستخدم
+        const defaultAvatar = "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80";
+        let currentSelectedImgData = null; // سيخزن الصورة المرفوعة مؤقتاً بصيغة base64
+
+        // دالة تحديث النافبار الذكية المتوافقة مع جميع الصفحات
+        window.updateNavbarUI = function() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+            const savedUserName = localStorage.getItem('rahel_userName') || 'مستخدم';
+            const savedUserImage = localStorage.getItem('rahel_userImage');
+            const firstName = savedUserName.split(' ')[0];
+
+            const guestNavDesktop = document.getElementById('guest-nav-desktop');
+            const userNavDesktop = document.getElementById('user-nav-desktop');
+            const guestNavMobile = document.getElementById('guest-nav-mobile');
+            const userNavMobile = document.getElementById('user-nav-mobile');
+
+            if (isLoggedIn) {
+                if(guestNavDesktop) guestNavDesktop.style.display = 'none';
+                if(userNavDesktop) { userNavDesktop.style.display = 'flex'; userNavDesktop.classList.remove('hidden'); }
+                if(guestNavMobile) guestNavMobile.style.display = 'none';
+                if(userNavMobile) { userNavMobile.style.display = 'flex'; userNavMobile.classList.remove('hidden'); }
+
+                if(document.getElementById('desktop-user-name')) document.getElementById('desktop-user-name').innerText = `أهلاً، ${firstName}`;
+                if(document.getElementById('mobile-user-name')) document.getElementById('mobile-user-name').innerText = savedUserName;
+
+                let avatarUrl = savedUserImage || `https://ui-avatars.com/api/?name=${encodeURIComponent(firstName)}&background=2563eb&color=fff&font-family=Cairo`;
+                if(document.getElementById('desktop-user-img')) document.getElementById('desktop-user-img').src = avatarUrl;
+                if(document.getElementById('mobile-user-img')) document.getElementById('mobile-user-img').src = avatarUrl;
+
+                // ذكاء اصطناعي إضافي: جعل أي حاوية اسم مستخدم (حتى لو كانت div في الصفحات الأخرى) قابلة للضغط والتحول تلقائياً
+                makeProfileSectionClickable();
+
+            } else {
+                if(guestNavDesktop) { guestNavDesktop.style.display = 'flex'; }
+                if(userNavDesktop) { userNavDesktop.style.display = 'none'; }
+                if(guestNavMobile) { guestNavMobile.style.display = 'flex'; }
+                if(userNavMobile) { userNavMobile.style.display = 'none'; }
+            }
+        };
+
+        // دالة تقوم بتحويل الحاويات تلقائياً في الصفحات الأخرى لتكون قابلة للنقر لزيادة الأمان والتكامل دون كسر التصميم
+        function makeProfileSectionClickable() {
+            const desktopName = document.getElementById('desktop-user-name');
+            if (desktopName) {
+                const parent = desktopName.parentElement;
+                if (parent && parent.tagName !== 'A') {
+                    parent.style.cursor = 'pointer';
+                    parent.title = "عرض الملف الشخصي";
+                    parent.onclick = function() {
+                        window.location.href = 'profile.html';
+                    };
+                }
+            }
+            const mobileName = document.getElementById('mobile-user-name');
+            if (mobileName) {
+                const parent = mobileName.parentElement;
+                if (parent && parent.tagName !== 'A') {
+                    parent.style.cursor = 'pointer';
+                    parent.title = "عرض الملف الشخصي";
+                    parent.onclick = function() {
+                        window.location.href = 'profile.html';
+                    };
+                }
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            // 1. التأكد من حالة تسجيل الدخول وتعبئة بيانات تجريبية فورية لسهولة المعاينة
+            checkLoginState();
+
+            // 2. تعبئة البيانات الشخصية في التبويبات والمدخلات
+            loadUserProfileData();
+
+            // 3. تحديث واجهة النافبار
+            window.updateNavbarUI();
+        });
+
+        // مواءمة حالة الدخول وملء بيانات تجريبية افتراضية مطابقة لـ "محمد فرج سالم"
+        function checkLoginState() {
+            if(localStorage.getItem('isLoggedIn') !== 'true') {
+                localStorage.setItem('isLoggedIn', 'true');
+                
+                // ملء بيانات افتراضية مطابقة لصورة الشاشة للمستخدم
+                if(!localStorage.getItem('rahel_userName')) {
+                    localStorage.setItem('rahel_userName', 'محمد فرج سالم على سالم');
+                }
+                if(!localStorage.getItem('rahel_userEmail')) {
+                    localStorage.setItem('rahel_userEmail', '2413277@natechu.com');
+                }
+                if(!localStorage.getItem('rahel_userImage')) {
+                    localStorage.setItem('rahel_userImage', defaultAvatar);
+                }
+                if(!localStorage.getItem('rahel_creationDate')) {
+                    localStorage.setItem('rahel_creationDate', '2025-09-25 14:07:57');
+                }
+            }
+        }
+
+        // جلب البيانات من localStorage وعرضها في الحقول
+        function loadUserProfileData() {
+            const userName = localStorage.getItem('rahel_userName') || 'محمد فرج سالم على سالم';
+            const userEmail = localStorage.getItem('rahel_userEmail') || '2413277@natechu.com';
+            const userImg = localStorage.getItem('rahel_userImage') || defaultAvatar;
+            const creationDate = localStorage.getItem('rahel_creationDate') || '2025-09-25 14:07:57';
+
+            // تعبئة بيانات شريط التنقل العلوي
+            const firstName = userName.split(' ')[0];
+            if(document.getElementById('desktop-user-name')) document.getElementById('desktop-user-name').innerText = `أهلاً، ${firstName}`;
+            if(document.getElementById('desktop-user-img')) document.getElementById('desktop-user-img').src = userImg;
+            if(document.getElementById('mobile-user-name')) document.getElementById('mobile-user-name').innerText = userName;
+            if(document.getElementById('mobile-user-img')) document.getElementById('mobile-user-img').src = userImg;
+
+            // تعبئة بطاقة التعريف العلوية
+            document.getElementById('profile-heading-name').innerText = userName;
+            document.getElementById('profile-avatar').src = userImg;
+            document.getElementById('account-creation-date').innerText = `تاريخ إنشاء الحساب: ${creationDate}`;
+
+            // تعبئة حقول النموذج لتسهيل التعديل
+            document.getElementById('form-name').value = userName;
+            document.getElementById('form-email').value = userEmail;
+        }
+
+        // معاينة الصورة المحددة محلياً عند الضغط على زر اختيار صورة
+        function previewSelectedFile(event) {
+            const file = event.target.files[0];
+            if (file) {
+                // تحديث اسم الملف المكتوب في البار
+                document.getElementById('file-name-text').innerText = file.name;
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    // عرض الصورة الجديدة مؤقتاً في خانة المعاينة
+                    document.getElementById('profile-avatar').src = e.target.result;
+                    currentSelectedImgData = e.target.result; // حفظ البيانات الثنائية لحفظها لاحقاً
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // حفظ الصورة الشخصية في الذاكرة المحلية
+        function saveAvatarChange() {
+            if (currentSelectedImgData) {
+                localStorage.setItem('rahel_userImage', currentSelectedImgData);
+                loadUserProfileData();
+                showToast("تم تحديث وحفظ صورتك الشخصية بنجاح!", "success");
+                // إعادة تعيين شريط اختيار الصورة
+                document.getElementById('file-name-text').innerText = "لم يتم اختيار أي ملف بعد.";
+                currentSelectedImgData = null;
+            } else {
+                showToast("يرجى اختيار صورة أولاً من خلال زر 'اختر صورة...'", "error");
+            }
+        }
+
+        // حفظ بيانات النموذج الشخصي الجديد تلقائياً عند تغيير الحقول والخروج منها
+        function saveGeneralInfo() {
+            const updatedName = document.getElementById('form-name').value.trim();
+            const updatedEmail = document.getElementById('form-email').value.trim();
+
+            if(!updatedName || !updatedEmail) {
+                return;
+            }
+
+            const oldName = localStorage.getItem('rahel_userName');
+            const oldEmail = localStorage.getItem('rahel_userEmail');
+
+            // الحفظ فقط في حال تغيير القيم لمنع الإشعارات المتكررة دون فائدة
+            if (updatedName !== oldName || updatedEmail !== oldEmail) {
+                localStorage.setItem('rahel_userName', updatedName);
+                localStorage.setItem('rahel_userEmail', updatedEmail);
+
+                // إعادة تحميل لتحديث كل الأقسام
+                loadUserProfileData();
+                showToast("تم حفظ التعديلات تلقائياً بنجاح!", "success");
+            }
+        }
+
+        // معالجة تغيير كلمة المرور
+        function savePasswordChange(event) {
+            event.preventDefault();
+            const oldPass = document.getElementById('old-password').value;
+            const newPass = document.getElementById('new-password').value;
+            const confirmPass = document.getElementById('confirm-password').value;
+
+            if (newPass !== confirmPass) {
+                showToast("كلمة المرور الجديدة غير متطابقة مع تأكيدها!", "error");
+                return;
+            }
+
+            // تم حفظ البيانات بنجاح (محاكاة)
+            document.getElementById('old-password').value = '';
+            document.getElementById('new-password').value = '';
+            document.getElementById('confirm-password').value = '';
+            
+            showToast("تم تحديث كلمة المرور بنجاح!", "success");
+        }
+
+        // نظام رسائل التنبيه الفوري التلقائي (Toast Notifications) البديل لـ alert
+        function showToast(message, type = "success") {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = type === "success" ? "bg-slate-900 text-white" : "bg-red-600 text-white";
+            const icon = type === "success" ? "fa-check-circle text-emerald-400" : "fa-exclamation-triangle text-white";
+
+            toast.className = `flex items-center gap-3 px-5 py-3.5 rounded-xl shadow-lg border border-slate-700 transition-all duration-300 transform translate-y-4 opacity-0 ${bgClass}`;
+            toast.innerHTML = `
+                <i class="fas ${icon} text-lg"></i>
+                <span class="text-xs sm:text-sm font-bold">${message}</span>
+            `;
+
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.remove('translate-y-4', 'opacity-0');
+            }, 10);
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-4', 'opacity-0');
+                setTimeout(() => { toast.remove(); }, 300);
+            }, 4000);
+        }
+
+        // تسجيل الخروج التفاعلي ليتوافق مع login.html
+        function logout() {
+            localStorage.removeItem('isLoggedIn');
+            showToast("جاري تسجيل خروجك وتوجيهك لصفحة الدخول...", "success");
+            setTimeout(() => {
+                window.location.href = 'login.html';
+            }, 1500);
+        }
+    </script>
+    
+</body>
+</html>
